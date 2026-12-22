@@ -1,0 +1,6 @@
+*.env
+.env*
+.publicador.lock
+__pycache__/
+saida.txt
+resumo.txt

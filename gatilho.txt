@@ -1,0 +1,1 @@
+mude este arquivo para disparar o publicador na hora

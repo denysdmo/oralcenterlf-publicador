@@ -1,0 +1,74 @@
+name: Publicar fila do Instagram
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # a cada 10 min (UTC); o GitHub pode atrasar alguns minutos
+  workflow_dispatch: {}
+  # gatilho por push: o cron do GitHub atrasa (já ficou horas sem rodar). Um push em gatilho.txt (ou na fila)
+  # faz o publicador rodar na hora. Commits do próprio publicador (GITHUB_TOKEN) não disparam de novo.
+  push:
+    branches: [main]
+    paths: ["gatilho.txt", "fila.csv", ".github/workflows/publicar.yml"]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: publicador
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # sempre a main MAIS NOVA (não o commit que disparou o run). Um run que esperava na fila pegava a fila
+      # antiga, sem o "publicado" do run anterior, e postava o mesmo story de novo.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publica o que venceu
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TZ: America/Sao_Paulo   # fuso da marca (troque se for outro)
+        run: python publicador.py | tee saida.txt
+      - name: Coleta métricas do Instagram (no máximo a cada 3 h)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TZ: America/Sao_Paulo
+        run: |
+          if python -c "import json,datetime,sys;a=datetime.datetime.fromisoformat(json.load(open('metricas/resumo.json'))['atualizado']);sys.exit(0 if (datetime.datetime.now(a.tzinfo)-a).total_seconds()>3*3600 else 1)" 2>/dev/null || [ ! -f metricas/resumo.json ]; then
+            python metricas.py || echo "métricas falharam (não bloqueia o publicador)"
+          fi
+      - name: Relatório de segunda (uma vez por semana)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Sao_Paulo
+        run: |
+          s=$(date +%G-%V)
+          if [ "$(date +%u)" = "1" ] && [ "$(date +%H)" -ge 9 ] && [ -f metricas/resumo.json ] && [ ! -f "metricas/relatorio-$s.md" ]; then
+            python relatorio.py --salvar > "metricas/relatorio-$s.md" && gh issue create --assignee ${{ github.repository_owner }} --title "Relatório do Instagram: semana $(date -d 'last sunday' +%d/%m)" --body-file "metricas/relatorio-$s.md" || true
+          fi
+      - name: Salva o status da fila
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "publicador"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "fila/métricas: atualizado"
+            # se alguém empurrou nesse meio-tempo, o push era recusado e o "publicado" se perdia -> o próximo run
+            # postava de novo (um story saiu 3x). Por isso: rebase e tenta de novo.
+            for i in 1 2 3 4 5 6; do
+              git pull --rebase -X theirs -q origin main && git push && exit 0
+              sleep $((i*5))
+            done
+            echo "NÃO consegui salvar a fila" >&2; exit 1
+          fi
+      - name: Avisa se algum post falhou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q "^FALHAS:" saida.txt; then
+            gh issue create --assignee ${{ github.repository_owner }} --title "Post do Instagram NÃO saiu" --body "@${{ github.repository_owner }} $(grep '^FALHAS:' saida.txt)
+
+          Veja a fila: https://github.com/${{ github.repository }}/blob/main/fila.csv"
+          fi
