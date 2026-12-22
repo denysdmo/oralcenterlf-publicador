@@ -19,9 +19,9 @@
   :root {
     --fundo: #0B0B0B; --painel: #2B2B2B; --cartao: #1C1C1C; --linha: #555555;
     --texto: #FFFFFF; --suave: #D0D0D0; --acento: #C9A23A; --acento-rgb: 201,162,58; --acento2: #E8D27A;
-    --ok: #22B573; --pend: #4FA3E0; --rasc: #8A93A6; --erro: #E5484D; --canc: #5B6478;
-    --st-agendado: #2BD47D; --st-aguarda: #FFB020; --st-publicado: #9DB4D6; /* status bem diferentes */
-    --t-story: #3EE6FF; --t-post: #B48CFF; --t-carrossel: #FF9F43; --t-reel: #FF5C8A; /* faixa lateral = tipo */
+    --ok: #22B573; --pend: #FFFFFF; --rasc: #8C8C8C; --erro: #E5484D; --canc: #555555;
+    --st-agendado: #2BD47D; --st-aguarda: #FFB020; --st-publicado: #D0D0D0; /* status bem diferentes */
+    --t-story: #FFFFFF; --t-post: #E8D27A; --t-carrossel: #C9A23A; --t-reel: #8C8C8C; /* faixa lateral = tipo */
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: radial-gradient(ellipse 120% 60% at 50% 0%, #2B2B2B 0%, var(--fundo) 60%); background-attachment: fixed; color: var(--texto); font-family: Nunito, system-ui, sans-serif; min-height: 100vh; }
@@ -94,14 +94,14 @@
   .vlegenda:empty { display: none; }
   .vlegwrap { position: relative; }
   .vlegwrap .vlegenda { padding-right: 60px; }
-  .vcopiar { position: absolute; top: 8px; right: 36px; width: 34px; height: 34px; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: #1E5BB8; color: #fff; cursor: pointer; }
-  .vcopiar:hover { background: #2A6FD6; }
+  .vcopiar { position: absolute; top: 8px; right: 36px; width: 34px; height: 34px; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: #C9A23A; color: #fff; cursor: pointer; }
+  .vcopiar:hover { background: #E8D27A; }
   .vcopiar svg { width: 18px !important; height: 18px !important; min-width: 18px; flex: none; margin: 0; }
   .vcopiar.ok { background: #22B573; }
   .vcopiar[hidden] { display: none; }
   #confirma { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(2,9,21,0.72); padding: 16px; }
   #confirma.aberto { display: flex; }
-  #confirma .caixa { width: 100%; max-width: 360px; background: #1C2029; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px 20px; text-align: center; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  #confirma .caixa { width: 100%; max-width: 360px; background: #2B2B2B; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px 20px; text-align: center; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   #confirma .tit { font-family: Montserrat, sans-serif; font-weight: 800; font-size: 18px; }
   #confirma .sub { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.4; }
   #confirma .botoes { display: flex; gap: 10px; margin-top: 18px; }
@@ -127,7 +127,7 @@
   .rsec { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border-left: 5px solid var(--suave); }
   .rsec h4 { margin: 0 0 6px; font-family: Montserrat, sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
   .rsec ul, .rsec ol { margin: 0; padding-left: 18px; } .rsec li { margin: 5px 0; font-size: 14px; line-height: 1.45; }
-  .rbase { margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--sub, #9DB4D6); background: rgba(255,255,255,0.05); border-radius: 6px; padding: 4px 7px; }
+  .rbase { margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--sub, #D0D0D0); background: rgba(255,255,255,0.05); border-radius: 6px; padding: 4px 7px; }
   .rsec.certo { border-left-color: var(--st-agendado); } .rsec.errado { border-left-color: var(--erro); } .rsec.passos { border-left-color: var(--acento); } .rsec.audit { border-left-color: var(--t-story); }
   .resp { margin-top: 12px; } .resp summary { cursor: pointer; font-family: Montserrat, sans-serif; font-weight: 900; font-size: 14px; color: var(--acento); padding: 6px 0; }
   .resp h4 { font-family: Montserrat, sans-serif; font-size: 14px; margin: 14px 0 4px; color: #fff; } .resp p, .resp li { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.9); }
